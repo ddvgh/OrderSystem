@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/cart.css">
+</head>
+
+<body>
+    <!-- Header 導覽列 -->
+    <div id="app">
+        <!-- <header>
+            <div class="container">
+                <nav>
+                    <div class="logo">簡約家居</div>
+                    <ul>
+                        <li><a href="./index.html">首頁</a></li>
+                        <li><a href="./products.html">商品</a></li>
+                        <li><a href="#about">關於我們</a></li>
+                        <li id="member-center-link" style="display:none;">
+                            <a href="./memberCenter.html" id="member-name"></a>
+                        </li>
+                    </ul>
+                    <ul>
+                        <li>
+                            <a href="./cart.html" class="cart-link"><img src="./images/shopping.svg" class="icon-cart">
+                                <span v-show="cartCount > 0" class="cart-badge">
+                                    {{ cartCount }}
+                                </span>
+                            </a>
+                        </li>
+                        <li id="login-link"><a href="/login"><img src="./images/login.svg" class="icon-cart"></a></li>
+                        <li id="member-icon" style="display:none;">
+                            <a href="./memberCenter.html" class="member-link">
+                                <div id="member-avatar" class="member-avatar">會</div>
+                                <span id="member-displayname" style="font-weight:bold;"></span>
+                            </a>
+                        </li>
+                        <li id="real-logout" style="display:none;">
+                            <form action="/logout" method="post" style="display:inline;">
+                                <button type="submit" class="btn-logout">登出</button>
+                            </form>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </header> -->
+
+        <header class="bg-dark">
+            <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+                <div class="container">
+                    <a class="navbar-brand" href="./index.html">簡約家居</a>
+
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarContent">
+                        <span class="navbar-toggler-icon"></span>
+
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="navbarContent">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item"><a class="nav-link" href="./index.html">首頁</a></li>
+                            <li class="nav-item"><a class="nav-link" href="./products.html">商品</a></li>
+                            <li class="nav-item"><a class="nav-link" href="#about">關於我們</a></li>
+                            <li class="nav-item" id="member-center-link" style="display:none;">
+                                <a class="nav-link" href="./memberCenter.html" id="member-name"></a>
+                            </li>
+                        </ul>
+
+                        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a href="./cart.html" class="nav-link position-relative" id="cart-link">
+                                    <img src="./images/shopping.svg" class="icon-cart">
+                                    <span id="cart-count-badge" v-show="cartCount > 0"
+                                        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                        style="display:none;">
+                                        {{ cartCount }}
+                                    </span>
+                                </a>
+                            </li>
+                            <li class="nav-item" id="login-link">
+                                <a href="/login" class="nav-link"><img src="./images/login.svg" class="icon-cart"></a>
+                            </li>
+                            <li class="nav-item" id="member-icon" style="display:none;">
+                                <a href="./memberCenter.html" class="nav-link d-flex align-items-center">
+                                    <div id="member-avatar" class="member-avatar me-1">會</div>
+                                    <span id="member-displayname" style="font-weight:bold;"></span>
+                                </a>
+                            </li>
+                            <li class="nav-item" id="real-logout" style="display:none;">
+                                <a href="#" class="nav-link" onclick="document.getElementById('logout-form').submit();">
+                                    登出
+                                </a>
+                                <form id="logout-form" action="/logout" method="post" style="display:none;"></form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- -------------------------------- -->
+        <section class="container">
+            <a href="./products.html">← 返回商品頁</a>
+            <div class="row mt-3">
+                <!-- 購物車清單 -->
+                <div class="col-md-8" id="cart">
+                    <h3 class="mb-3">購物車</h3>
+
+                    <!-- 標題列 -->
+                    <div class="row fw-bold border-bottom py-2">
+                        <div class="col-4 col-md-4">商品</div>
+                        <div class="col-2 col-md-2">售價</div>
+                        <div class="col-2 col-md-2">小計</div>
+                        <div class="col-4 col-md-4 text-center">數量</div>
+                    </div>
+
+                    <!-- 購物車項目 -->
+                    <div class="row align-items-center border-bottom py-2" v-for="item in cartItems" :key="item.id">
+                        <!-- 商品圖 + 名稱 -->
+                        <div class="col-12 col-md-4 d-flex align-items-center">
+                            <img :src="`http://localhost:8080/uploads/${item.imageUrl}`" alt="商品圖片" class="me-2 rounded"
+                                style="width: 60px; height: 60px; object-fit: cover;">
+                            <span>{{ item.name }}</span>
+                        </div>
+
+                        <!-- 售價 -->
+                        <div class="col-4 col-md-2">NT{{ item.price }}</div>
+
+                        <!-- 小計 -->
+                        <div class="col-4 col-md-2">NT{{ item.price * item.quantity }}</div>
+
+                        <!-- 數量與操作 -->
+                        <div class="col-4 col-md-4 d-flex justify-content-center align-items-center">
+                            <button class="btn btn-sm btn-outline-primary me-1"
+                                @click="decreaseQuantity(item.cartItemId)">－</button>
+                            <span>{{ item.quantity }}</span>
+                            <button class="btn btn-sm btn-outline-primary ms-1"
+                                @click="increaseQuantity(item.cartItemId)">＋</button>
+                            <button class="btn btn-sm btn-outline-danger ms-3"
+                                @click="removeItem(item.cartItemId)">刪除</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 運送方式與金額 -->
+                <div class="col-md-4">
+                    <!-- 運送方式與樓層選擇 -->
+                    <div class="card-box">
+                        <h3>選擇運送方式</h3>
+
+                        <!-- 運送方式 -->
+                        <div>
+                            <label>
+                                <input type="radio" value="DELIVERY" v-model="selectedDelivery"
+                                    @change="validateSelection">
+                                商家運送
+                            </label>
+                        </div>
+                        <div>
+                            <label>
+                                <input type="radio" value="PICKUP" v-model="selectedDelivery"
+                                    @change="validateSelection">
+                                買家自取
+                            </label>
+                        </div>
+                        <!-- 運送方式警告 -->
+                        <div v-if="showDeliveryWarning" class="text-danger">
+                            ⚠️ 請選擇運送方式
+                        </div>
+
+                        <!-- 樓層選擇 -->
+                        <div class="mt-3">
+                            <select v-model.number="selectedFloor" @change="validateSelection" class="form-select">
+                                <option disabled value="">請選擇搬運樓層</option>
+                                <option value="1">平地一樓</option>
+                                <option value="2">2樓以上無電梯</option>
+                                <option value="3">地下室無電梯</option>
+                            </select>
+                            <!-- 樓層警告 -->
+                            <div v-if="showFloorWarning" class="text-danger">
+                                ⚠️ 請選擇樓層
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 金額計算 -->
+                    <div class="card-box mt-3">
+                        <h3>金額計算</h3>
+                        <div class="price-row">
+                            <span>小計:</span>
+                            <span>NT {{ productTotal }}</span>
+                        </div>
+                        <div class="price-row">
+                            <span>運費:</span>
+                            <span>NT {{ deliveryFee }}</span>
+                        </div>
+                        <div class="price-row">
+                            <span>樓層費:</span>
+                            <span>NT {{ floorFee }}</span>
+                        </div>
+                        <div class="price-row">
+                            <span>安裝費:</span>
+                            <span>+ NT0</span>
+                        </div>
+                        <div class="price-row fw-bold">
+                            <span>總金額：</span>
+                            <span>NT {{ finalTotal }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 下一步按鈕 -->
+                <div class="d-flex mt-3">
+                    <button class="checkout-btn ms-auto" :disabled="!canProceed" @click="goToForm">
+                        前往填寫資料
+                    </button>
+                </div>
+
+        </section>
+    </div>
+    <!-- ------------------------------------------ -->
+    <footer>
+        <section>
+            <div class="container">
+                <ul>
+                    <h2>聯繫我們</h2>
+                    <li class="xa">地址 : 台北市信義區松仁路123號</li>
+                    <li class="xa">電話 : 02-1234-5678</li>
+                </ul>
+                <div>
+                    <a href>
+                        <img src="./images/IG.png" alt="IG" class="icon-cart2">
+                    </a>
+                    <a href>
+                        <img src="./images/FB.png" alt="Facebook" class="icon-cart2">
+                    </a>
+                    <a href>
+                        <img src="./images/LINE.png" alt="LINE" class="icon-cart2">
+                    </a>
+                </div>
+            </div>
+        </section>
+        <p>&copy; 2025 簡約家居 版權所有</p>
+    </footer>
+    <script src="./js/cart.js"></script>
+    <script src="./js/nav.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

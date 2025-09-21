@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-TW" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>簡約家居 - 後臺管理</title>
+    <link rel="stylesheet" href="./css/customer.css">
+    <style>
+        main {
+            padding: 40px 20px;
+            background-color: #f9f9f9;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+        }
+
+        th,
+        td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .btn-edit,
+        .btn-delete {
+            padding: 6px 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            border-radius: 4px;
+        }
+
+        .btn-edit {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-delete {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .admin-header {
+            background-color: #333;
+            color: white;
+            padding: 20px;
+        }
+
+        .admin-header h1 {
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="admin-header">
+        <div class="container">
+            <h1>簡約家居後臺系統</h1>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2>消費者資料管理</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>帳號</th>
+                    <th>Email</th>
+                    <th>地址</th> <!-- 新增 -->
+                    <th>角色</th>
+                    <th>建立時間</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="u : ${users}">
+                    <td th:text="${u.id}"></td>
+                    <td th:text="${u.username}"></td>
+                    <td th:text="${u.email}"></td>
+                    <td th:text="${u.address}"></td> <!-- 新增 -->
+                    <td th:text="${u.role}"></td>
+                    <td th:text="${#temporals.format(u.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td>
+                        <a th:href="@{/admin/users/edit/{id}(id=${u.id})}" class="btn-edit">編輯</a>
+                        <a th:href="@{/admin/users/delete/{id}(id=${u.id})}" class="btn-delete"
+                            onclick="return confirm('確定要刪除嗎？');">刪除</a>
+                    </td>
+                </tr>
+                <!-- 可動態擴充更多列 -->
+            </tbody>
+        </table>
+    </main>
+
+    <footer>
+        <section>
+            <div class="container">
+                <ul>
+                    <h2>聯繫我們</h2>
+                    <li class="xa">地址 : 台北市信義區松仁路123號</li>
+                    <li class="xa">電話 : 02-1234-5678</li>
+                </ul>
+                <div>
+                    <a href="#"><img src="./images/IG.png" alt="IG" class="icon-cart2"></a>
+                    <a href="#"><img src="./images/FB.png" alt="Facebook" class="icon-cart2"></a>
+                    <a href="#"><img src="./images/LINE.png" alt="LINE" class="icon-cart2"></a>
+                </div>
+            </div>
+        </section>
+        <p>&copy; 2025 簡約家居 版權所有</p>
+    </footer>
+
+</body>
+
+</html>
